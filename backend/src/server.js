@@ -1,39 +1,60 @@
 
-import express from 'express'
-import cors from 'cors'
-import helmet from 'helmet'
-import dotenv from 'dotenv'
+import "dotenv/config";
 
-dotenv.config()
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
 
-const app = express()
+import { sequelize } from "./models/index.js";
+import discoveryRoutes from "./routes/discoveryRoutes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
-app.use(helmet())
+const app = express();
 
-app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-}))
+app.use(helmet());
 
-app.use(express.json())
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+  })
+);
 
-// Health check
-app.get('/health', (req, res) => {
+app.use(express.json({ limit: "20kb" }));
+
+app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Coy Discover API is running!',
-    timestamp: new Date().toISOString(),
-  })
-})
+    message: "Coy Discover API is running!",
+  });
+});
 
-// Root route
-app.get('/', (req, res) => {
-  res.json({
-    message: 'Welcome to Coy Discover API',
-  })
-})
+// Discovery API
+app.use("/", discoveryRoutes);
 
-const PORT = process.env.PORT || 8000
+// Global error handler must be registered last.
+app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`)
-})
+const PORT = process.env.PORT || 8000;
+
+async function startServer() {
+  try {
+    await sequelize.authenticate();
+
+    console.log("MySQL connected successfully!");
+
+    await sequelize.sync();
+
+    console.log("Database models synchronized!");
+
+    app.listen(PORT, () => {
+      console.log(`Server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
+
+export default app;
