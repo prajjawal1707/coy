@@ -183,14 +183,3 @@ npm test
 
 The test suite covers feed retrieval, swipe persistence, duplicate prevention, reciprocal likes, match privacy and input validation.
 
-## Assignment Scope
-
-### Part A
-Feature suggestions are documented separately in the submission.
-
-### Part B
-Implemented a swipe-based Discover experience with persistent backend storage and mutual-match functionality.
-
-## Author
-
-Developed as part of the Coy SDE Intern assignment.
